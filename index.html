@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchie's Brewtiful</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* ========================================
+        1. CSS VARIABLES & RESET
+        ======================================== */
+        :root {
+            --primary-gold: #D4AF37;
+            --boho-terracotta: #C68B77;
+            --boho-cream: #FDFBF7;
+            --luxe-charcoal: #1A1A1A;
+            --soft-sage: #B2BCA3;
+            --white: #FFFFFF;
+            --overlay: rgba(0,0,0,0.8);
+            --heading-font: 'Bodoni Moda', serif;
+            --body-font: 'Montserrat', sans-serif;
+            --number-font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--boho-cream);
+            font-family: var(--body-font);
+            color: var(--luxe-charcoal);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ========================================
+        2. NAVIGATION & LOGO
+        ======================================== */
+        header {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 15px 8%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 2000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.05);
+        }
+
+        .logo-container {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--primary-gold);
+            padding: 3px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .logo-container:hover {
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--luxe-charcoal);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--boho-terracotta);
+            transition: var(--transition);
+        }
+
+        nav ul li a:hover::after, nav ul li a.active::after {
+            width: 100%;
+        }
+
+        .header-tools {
+            display: flex;
+            gap: 25px;
+            font-size: 1.3rem;
+        }
+
+        .header-tools i {
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .header-tools i:hover {
+            color: var(--boho-terracotta);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -12px;
+            background: var(--boho-terracotta);
+            color: white;
+            font-size: 0.65rem;
+            padding: 3px 7px;
+            border-radius: 50%;
+            font-family: var(--number-font);
+            font-weight: bold;
+        }
+
+        /* ========================================
+        3. SIDE PANELS & NOTIFICATIONS
+        ======================================== */
+        .side-panel {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            z-index: 3000;
+            box-shadow: -15px 0 40px rgba(0,0,0,0.15);
+            transition: var(--transition);
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .side-panel.active { right: 0; }
+
+        .panel-close {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            cursor: pointer;
+            font-size: 1.8rem;
+            color: #999;
+        }
+
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--luxe-charcoal);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            z-index: 5000;
+            transition: var(--transition);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .toast-notification.show { transform: translateX(-50%) translateY(0); }
+
+        /* ========================================
+        4. SEARCH OVERLAY (FIX)
+        ======================================== */
+        .search-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--overlay);
+            z-index: 6000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-overlay.active { display: flex; }
+
+        .search-container {
+            width: 60%;
+            text-align: center;
+        }
+
+        .search-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--primary-gold);
+            color: white;
+            font-size: 2rem;
+            font-family: var(--heading-font);
+            padding: 10px;
+            outline: none;
+        }
+
+        /* ========================================
+        5. PRODUCT STYLES
+        ======================================== */
+        .category-header {
+            text-align: center;
+            margin: 80px 0 40px;
+        }
+
+        .category-title {
+            font-family: var(--heading-font);
+            font-size: 2.5rem;
+            color: var(--boho-terracotta);
+            display: inline-block;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .category-title::after {
+            content: '✨';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .featured-grid {
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 800px;
+        }
+
+        .product-card {
+            aspect-ratio: 1 / 1;
+            background: var(--white);
+            border: 1px solid #eee;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        .product-img {
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+
+        .product-card:hover .product-img img {
+            transform: scale(1.1);
+        }
+
+        .badge-new {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--soft-sage);
+            color: white;
+            padding: 5px 12px;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        .product-info {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            transition: var(--transition);
+            z-index: 3;
+        }
+
+        .product-info h3 {
+            font-family: var(--heading-font);
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .price {
+            font-family: var(--number-font);
+            font-weight: 700;
+            color: var(--primary-gold);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .btn-cart-small {
+            background: var(--white);
+            color: var(--luxe-charcoal);
+            border: none;
+            padding: 5px 15px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        /* ========================================
+        6. FEEDBACK STYLES
+        ======================================== */
+        .feedback-section {
+            background: #fdf5f0;
+            padding: 80px 10%;
+        }
+
+        .feedback-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 80px;
+            background: white;
+            padding: 60px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.05);
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            padding: 40px 10% 80px;
+        }
+
+        .testimonial-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            border-bottom: 4px solid var(--soft-sage);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+            transition: var(--transition);
+        }
+
+        .testimonial-card:hover { transform: translateY(-5px); }
+
+        .testimonial-card p {
+            font-style: italic;
+            font-size: 0.95rem;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .testimonial-card span {
+            font-weight: 600;
+            color: var(--boho-terracotta);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            color: #ddd;
+            font-size: 1.5rem;
+        }
+
+        .rating-stars i { cursor: pointer; transition: 0.2s; }
+        .rating-stars i.active { color: var(--primary-gold); }
+
+        .feedback-input {
+            width: 100%;
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 1px solid #eee;
+            background: var(--boho-cream);
+            border-radius: 8px;
+            font-family: var(--body-font);
+            font-size: 1rem;
+        }
+
+        /* ========================================
+        7. CHAT WIDGET (FIXED & FUNCTIONAL)
+        ======================================== */
+        .chat-btn-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 65px;
+            height: 65px;
+            background: var(--boho-terracotta);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 30px rgba(198, 139, 119, 0.4);
+            cursor: pointer;
+            z-index: 4000;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .chat-btn-float:hover {
+            transform: scale(1.1) rotate(-10deg);
+            background: var(--luxe-charcoal);
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            width: 350px;
+            height: 450px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 4000;
+            border: 1px solid #eee;
+        }
+
+        .chat-window.active { display: flex; animation: fadeIn 0.4s ease; }
+
+        .chat-header {
+            background: var(--luxe-charcoal);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-body {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            font-size: 0.9rem;
+        }
+
+        .chat-msg {
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+        }
+
+        .msg-bot { background: #f0f0f0; align-self: flex-start; }
+        .msg-user { background: var(--boho-terracotta); color: white; align-self: flex-end; }
+
+        .chat-footer {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-footer input {
+            flex-grow: 1;
+            border: none;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        /* ========================================
+        8. HERO & PAGES
+        ======================================== */
+        .page { display: none; padding-top: 120px; min-height: 100vh; }
+        .page.active-page { display: block; animation: fadeIn 0.8s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            height: 95vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-top: -120px;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1442512595331-e89e73853f31?q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            color: white;
+        }
+
+        .hero-content h1 {
+            font-family: var(--heading-font);
+            font-size: 6rem;
+            font-weight: 400;
+            font-style: italic;
+            line-height: 1;
+        }
+
+        .btn-luxe {
+            background: white;
+            color: var(--luxe-charcoal);
+            padding: 18px 45px;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 30px;
+        }
+
+        .btn-luxe:hover {
+            background: var(--boho-terracotta);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* ========================================
+        9. RESPONSIVE DESIGN
+        ======================================== */
+        @media (max-width: 992px) {
+            .hero-content h1 { font-size: 4.5rem; }
+            .feedback-container { grid-template-columns: 1fr; gap: 40px; }
+            header { padding: 15px 5%; }
+            .product-grid { grid-template-columns: repeat(2, 1fr); }
+            .search-container { width: 85%; }
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero-content h1 { font-size: 3.2rem; }
+            .product-grid, .featured-grid { grid-template-columns: 1fr; }
+            .side-panel { width: 100%; right: -100%; }
+            .chat-btn-float { bottom: 20px; right: 20px; width: 55px; height: 55px; }
+            .chat-window { width: calc(100% - 40px); bottom: 90px; right: 20px; }
+        }
+
+    </style>
+</head>
+<body onload="initApp()">
+
+    <div id="toast" class="toast-notification">Item added to your basket!☕</div>
+
+    <div id="search-overlay" class="search-overlay">
+        <div class="panel-close" style="color: white;" onclick="toggleSearch()">&times;</div>
+        <div class="search-container">
+            <p style="color: var(--primary-gold); letter-spacing: 5px; text-transform: uppercase; margin-bottom: 20px;">What are you craving?</p>
+            <input type="text" class="search-input" placeholder="Search our menu..." autofocus>
+        </div>
+    </div>
+
+    <div class="chat-window" id="chat-window">
+        <div class="chat-header">
+            <span>Chat with our Brewties!</span>
+            <i class="fa-solid fa-xmark" style="cursor:pointer" onclick="toggleChat()"></i>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="chat-msg msg-bot">Hello! Looking for the perfect brew today? ☕</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chat-input" placeholder="Type a message..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+            <i class="fa-solid fa-paper-plane" style="color: var(--boho-terracotta); cursor:pointer; align-self:center" onclick="sendChatMessage()"></i>
+        </div>
+    </div>
+
+    <button class="chat-btn-float" onclick="toggleChat()" title="Chat with us">
+        <i class="fa-solid fa-comment-dots"></i>
+    </button>
+
+    <header>
+        <div class="logo-container" onclick="showPage('home')">
+            <img src="logo.png" alt="Kitchie's Brewtiful Logo">
+        </div>
+        <nav>
+            <ul>
+                <li><a onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+                <li><a onclick="showPage('products')" id="nav-products">Products</a></li>
+                <li><a onclick="showPage('about')" id="nav-about">About & Feedback</a></li>
+                <li><a onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+            </ul>
+        </nav>
+        <div class="header-tools">
+            <i class="fa-solid fa-magnifying-glass" onclick="toggleSearch()"></i>
+            <i class="fa-solid fa-user" onclick="togglePanel('profile-panel')"></i>
+            <i class="fa-solid fa-cart-shopping" onclick="togglePanel('cart-panel')">
+                <span class="cart-count" id="cart-count">0</span>
+            </i>
+        </div>
+    </header>
+
+    <div class="side-panel" id="cart-panel">
+        <div class="panel-close" onclick="togglePanel('cart-panel')">&times;</div>
+        <h2 style="font-family: var(--heading-font); margin-bottom: 30px;">Your Basket</h2>
+        <div id="cart-items" style="flex-grow: 1; overflow-y: auto;">
+            <p style="text-align: center; color: #999; margin-top: 50px;">Your basket is empty.</p>
+        </div>
+        <div style="padding-top: 20px; border-top: 2px solid #f9f9f9;">
+            <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 600; margin-bottom: 20px;">
+                <span>Total</span>
+                <span id="cart-total">₱0.00</span>
+            </div>
+            <button class="btn-luxe" style="width: 100%; background: var(--luxe-charcoal); color: white;">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <div class="side-panel" id="profile-panel">
+        <div class="panel-close" onclick="togglePanel('profile-panel')">&times;</div>
+        <div style="text-align: center;">
+            <img src="kit.jpg" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%; border: 4px solid var(--boho-terracotta); margin-bottom: 15px;">
+            <h2 style="font-family: var(--heading-font);">Zhayrhielle Calica</h2>
+            <p style="color: #777;">Brewtiful Premium Member</p>
+        </div>
+        <div style="margin-top: 50px;">
+            <div style="display:flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee;">
+                <span>Loyalty Points</span>
+                <span style="color: var(--primary-gold); font-weight: bold;">1,240 pts</span>
+            </div>
+            <div style="display:flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee;">
+                <span>Active Orders</span>
+                <span>1</span>
+            </div>
+        </div>
+        <button class="btn-luxe" style="margin-top: auto; border: 1px solid #ddd;">Log Out</button>
+    </div>
+
+    <main>
+        <div id="home" class="page active-page">
+            <section class="hero">
+                <div class="hero-content">
+                    <p style="letter-spacing: 10px; text-transform: uppercase; font-size: 0.9rem; margin-bottom: 20px;">Banaue, Ifugao</p>
+                    <h1>Kitchie's Brewtiful</h1>
+                    <p style="font-size: 1.2rem; font-weight: 300; max-width: 600px; margin: 20px auto;">A highland cafe in the Banaue Rice Terraces.</p>
+                    <button class="btn-luxe" onclick="showPage('products')">Explore the Menu</button>
+                </div>
+            </section>
+
+            <section style="padding: 100px 8%; text-align: center;">
+                <h2 style="font-family: var(--heading-font); font-size: 3rem; margin-bottom: 50px;">The Featured Specials</h2>
+                <div class="product-grid featured-grid">
+                    <div class="product-card">
+                        <div class="product-img">
+                            <img src="latte.jpg" alt="Spanish Latte">
+                        </div>
+                        <span class="badge-new">Must Try</span>
+                        <div class="product-info">
+                            <h3>Spanish Latte</h3>
+                            <span class="price">₱155.00</span>
+                            <button class="btn-cart-small" onclick="addToCart('Spanish Latte', 155)">Add</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-img">
+                            <img src="pasta.jpg" alt="pasta carbonara">
+                        </div>
+                        <div class="product-info">
+                            <h3>Creamy Pasta Carbonara</h3>
+                            <span class="price">₱165.00</span>
+                            <button class="btn-cart-small" onclick="addToCart('Sea Salt Latte', 165)">Add</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-img">
+                            <img src="matcha.jpg" alt="Matcha Serenity">
+                        </div>
+                        <div class="product-info">
+                            <h3>Matcha Serenity</h3>
+                            <span class="price">₱170.00</span>
+                            <button class="btn-cart-small" onclick="addToCart('Matcha Serenity', 170)">Add</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-img">
+                            <img src="almond.jpg" alt="Almond Croissant">
+                        </div>
+                        <div class="product-info">
+                            <h3>Almond Croissant</h3>
+                            <span class="price">₱95.00</span>
+                            <button class="btn-cart-small" onclick="addToCart('Almond Croissant', 95)">Add</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+<!--Coffee-->
+
+        <div id="products" class="page">
+            <div class="category-header">
+                <h2 class="category-title">Caffeine & Souls </h2>
+            </div>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="latte.jpg" alt="Spanish Latte">
+                    </div>
+                    <div class="product-info">
+                        <h3>Spanish Latte</h3>
+                        <span class="price">₱165.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Spanish Latte', 165)">Add</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="americano.jpg" alt="Banaue Americano">
+                    </div>
+                    <div class="product-info">
+                        <h3>Banaue Americano</h3>
+                        <span class="price">₱175.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Banaue Americano', 175)">Add</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="cappucino.jpg" alt=Creamy Cappcucino">
+                    </div>
+                    <div class="product-info">
+                        <h3>Creamy Cappcucino</h3>
+                        <span class="price">₱180.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Creamy Cappcucino', 180)">Add</button>
+                    </div>
+                </div>    
+		<div class="product-card">
+                    <div class="product-img">
+                        <img src="hot.jpg" alt="Hot Chocolate">
+                    </div>
+                <div class="product-info">
+                        <h3>Hot Chocolate</h3>
+                        <span class="price">₱129.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Hot Chocolate', 130)">Add</button>
+                    </div>
+                </div>
+	  <div class="product-card">
+                    <div class="product-img">
+                        <img src="matcha.jpg" alt="Creamy Matcha Latte">
+                    </div>
+                <div class="product-info">
+                        <h3>Creamy Matcha Latte</h3>
+                        <span class="price">₱139.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Creamy Matcha Latte', 139)">Add</button>
+                    </div>
+                </div>
+		<div class="product-card">
+                    <div class="product-img">
+                        <img src="milktea.jpg" alt="Premium Classic Boba Tea">
+                    </div>
+                <div class="product-info">
+                        <h3>Premium Classic Boba Tea</h3>
+                        <span class="price">₱129.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Premium Classic Boba Tea', 129)">Add</button>
+                    </div>
+                </div>
+		<div class="product-card">
+                    <div class="product-img">
+                        <img src="jasmine.jpg" alt="Original Jasmine Tea">
+                    </div>
+                <div class="product-info">
+                        <h3>Original Jasmine Tea</h3>
+                        <span class="price">₱99.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Original Jasmine Tea', 99)">Add</button>
+                    </div>
+                </div>
+		<div class="product-card">
+                    <div class="product-img">
+                        <img src="earl.jpg" alt="Original Earl Grey Tea">
+                    </div>
+                <div class="product-info">
+                        <h3>Original Earl Grey Tea</h3>
+                        <span class="price">₱99.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Original Earl Grey Tea', 99)">Add</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="lemon.jpg" alt="Lemonade Iced Tea">
+                    </div>
+                <div class="product-info">
+                        <h3>Lemonade Iced Tea</h3>
+                        <span class="price">₱69.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Lemonade Iced Tea', 69)">Add</button>
+                    </div>
+                </div>
+		<div class="product-card">
+                    <div class="product-img">
+                        <img src="lychee.jpg" alt="Lychee Iced Tea">
+                    </div>
+                <div class="product-info">
+                        <h3>Lychee Iced Tea</h3>
+                        <span class="price">₱69.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Lychee Iced Tea', 69)">Add</button>
+                    </div>
+                </div>
+		<div class="product-card">
+                    <div class="product-img">
+                        <img src="peach.jpg" alt="Peach Iced Tea">
+                    </div>
+                <div class="product-info">
+                        <h3>Peach Iced Tea</h3>
+                        <span class="price">₱69.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Peach Iced Tea', 69)">Add</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="mocha.jpg" alt="Mocha Frappe">
+                    </div>
+                <div class="product-info">
+                        <h3>Mocha Frappe</h3>
+                        <span class="price">₱130.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Mocha Frappe', 130)">Add</button>
+                    </div>
+                </div>
+		<div class="product-card">
+                    <div class="product-img">
+                        <img src="caramel.jpg" alt="Caramel Frappe">
+                    </div>
+                <div class="product-info">
+                        <h3>Caramel Frappe</h3>
+                        <span class="price">₱130.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Caramel Frappe', 130)">Add</button>
+                    </div>
+                </div>
+		<div class="product-card">
+                    <div class="product-img">
+                        <img src="cc.jpg" alt="Cookies & Cream Frappe">
+                    </div>
+                <div class="product-info">
+                        <h3>Cookies & Cream Frappe</h3>
+                        <span class="price">₱130.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Cookies & Cream Frappe', 130)">Add</button>
+                    </div>
+                </div>
+	</div>
+
+<!--NonCoffee-->
+
+            <div class="category-header">
+                <h2 class="category-title">Pastries & Light Meals</h2>
+            </div>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="butter.jpg" alt="Butter Croissants">
+                    </div>
+                    <div class="product-info">
+                        <h3>Butter Croissants</h3>
+                        <span class="price">₱99.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Butter Croissants', 99)">Add</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-img">
+                        <img src="almond.jpg" alt="Almond Croissants">
+                    </div>
+                    <div class="product-info">
+                        <h3>Almond Croissants</h3>
+                        <span class="price">₱99.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Almond Croissants', 99)">Add</button>
+                    </div>
+            </div>
+	    <div class="product-card">
+                    <div class="product-img">
+                        <img src="chococ.jpg" alt="Choco Croissants">
+                    </div>
+                    <div class="product-info">
+                        <h3>Choco Croissants</h3>
+                        <span class="price">₱99.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Choco Croissants', 99)">Add</button>
+                    </div>
+            </div>
+            <div class="product-card">
+                    <div class="product-img">
+                        <img src="vanilla.jpg" alt="Vanilla Cupcake">
+                    </div>
+                    <div class="product-info">
+                        <h3>Vanilla Cupcake</h3>
+                        <span class="price">₱29.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Vanilla Cupcake', 29)">Add</button>
+                    </div>
+            </div>
+	    <div class="product-card">
+                    <div class="product-img">
+                        <img src="oreo.jpg" alt="Oreo Cupcake">
+                    </div>
+                    <div class="product-info">
+                        <h3>Oreo Cupcake</h3>
+                        <span class="price">₱29.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Oreo Cupcake', 29)">Add</button>
+                    </div>
+            </div>
+	    <div class="product-card">
+                    <div class="product-img">
+                        <img src="rvcupcake.jpg" alt="Red Velvet Cupcake">
+                    </div>
+                    <div class="product-info">
+                        <h3>Red Velvet Cupcake</h3>
+                        <span class="price">₱29.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Red Velvet Cupcake', 29)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="blueberry.jpg" alt="Blueberry Muffin">
+                    </div>
+                    <div class="product-info">
+                        <h3>Blueberry Muffin</h3>
+                        <span class="price">₱29.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Blueberry Muffin', 29)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="chip muffin.jpg" alt="Choco Chip Muffin">
+                    </div>
+                    <div class="product-info">
+                        <h3>Choco Chip Muffin</h3>
+                        <span class="price">₱29.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Choco Chip Muffin', 29)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="choco cake.jpg" alt="Chocolate Cake">
+                    </div>
+                    <div class="product-info">
+                        <h3>Chocolate Cake</h3>
+                        <span class="price">₱170.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Chocolate Cake', 170)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="cheesecake.jpg" alt="Cheesecake">
+                    </div>
+                    <div class="product-info">
+                        <h3>Cheesecake</h3>
+                        <span class="price">₱170.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Cheesecake', 170)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="cinnamon.jpg" alt="Cinnamon Roll">
+                    </div>
+                    <div class="product-info">
+                        <h3>Cinnamon Roll</h3>
+                        <span class="price">₱150.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Cinnamon Roll', 150)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="garlic bread.jpg" alt="Premium Garlic Bread">
+                    </div>
+                    <div class="product-info">
+                        <h3>Premium Garlic Bread</h3>
+                        <span class="price">₱150.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Premium Garlic Bread', 150)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="bf.jpg" alt="Fries & Onion Rings Platter">
+                    </div>
+                    <div class="product-info">
+                        <h3>Fries & Onion Rings Platter</h3>
+                        <span class="price">₱130.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Fries & Onion Rings Platter', 130)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="mozza.jpg" alt="Mozza Sticks">
+                    </div>
+                    <div class="product-info">
+                        <h3>Mozza Sticks</h3>
+                        <span class="price">₱150.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Mozza Sticks', 150)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="cordon.jpg" alt="Chicken Cordon Bleu">
+                    </div>
+                    <div class="product-info">
+                        <h3>Chicken Cordon Bleu</h3>
+                        <span class="price">₱180.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Chicken Cordon Bleu', 180)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="bowl.jpg" alt="Chicken Salad Bowl">
+                    </div>
+                    <div class="product-info">
+                        <h3>Chicken Salad Bowl</h3>
+                        <span class="price">₱180.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Chicken Salad Bowl', 180)">Add</button>
+                    </div>
+                </div>
+	<div class="product-card">
+                    <div class="product-img">
+                        <img src="pasta.jpg" alt="Creamy Pasta Carbonara">
+                    </div>
+                    <div class="product-info">
+                        <h3>Creamy Pasta Carbonara</h3>
+                        <span class="price">₱180.00</span>
+                        <button class="btn-cart-small" onclick="addToCart('Creamy Pasta Carbonara', 180)">Add</button>
+                    </div>
+                </div>
+	
+            
+
+
+</div>
+
+
+
+
+
+</div>
+
+<!--Other Sections-->
+<div class="category-header">
+        <div id="about" class="page">
+            <div style="padding: 0 10%;">
+                <h2 style="font-family: var(--heading-font); font-size: 3.5rem; text-align: center; margin-bottom: 40px;">Our Story</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 60px; align-items: center;">
+                    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=800" alt="Cafe Interior" style="width:100%; border-radius: 20px; box-shadow: 20px 20px 0 var(--soft-sage);">
+                    <div>
+                        <p style="font-size: 1.1rem; color: #555;">Kitchie's Brewtiful started as a small porch dream in Banaue. We wanted to create a space that felt like a hug—a mix of the rugged Cordillera spirit and the refined elegance of a luxury café.</p>
+                        <br>
+                        <p>We source every bean from local farmers in every municipalities of Ifugao, ensuring that every cup helps the community that nurtures us.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 100px;">
+                <h2 style="font-family: var(--heading-font); font-size: 2.5rem;">What Our Community Says</h2>
+                <p style="color: #777; margin-bottom: 40px;">Straight from the hearts of our Brewtiful regulars.</p>
+            </div>
+            
+            <section class="testimonials-grid" id="testimonials-list">
+                <div class="testimonial-card">
+                    <p>"The Spanish Latte is easily the best in Banaue."</p>
+                    <span>— Elle A. (Blogger)</span>
+                </div>
+                <div class="testimonial-card">
+                    <p>"A true hidden gem! The aesthetic is so calming."</p>
+                    <span>— Bea C. (Tourist)</span>
+                </div>
+                <div class="testimonial-card">
+                    <p>"Finally, a cafe near in Banaue Rice Terraces that feels both cozy and high-end."</p>
+                    <span>— Vehnee D. (Banaue Local)</span>
+                </div>
+            </section>
+
+            <section class="feedback-section">
+                <div class="feedback-container">
+                    <div>
+                        <h2 style="font-family: var(--heading-font); font-size: 2.5rem;">We Value Your Voice</h2>
+                        <div class="rating-stars" id="star-rating">
+                            <i class="fa-solid fa-star" data-value="1"></i>
+                            <i class="fa-solid fa-star" data-value="2"></i>
+                            <i class="fa-solid fa-star" data-value="3"></i>
+                            <i class="fa-solid fa-star" data-value="4"></i>
+                            <i class="fa-solid fa-star" data-value="5"></i>
+                        </div>
+                        <p id="rating-text" style="font-weight: 600; color: var(--primary-gold);"></p>
+                    </div>
+                    <div>
+                        <input type="text" id="fb-name" placeholder="Your Name" class="feedback-input">
+                        <textarea id="fb-comment" placeholder="Describe your experience..." rows="6" class="feedback-input"></textarea>
+                        <button class="btn-luxe" style="background: var(--luxe-charcoal); color: white; width: 100%;" onclick="submitFeedback()">Send Feedback</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="contact" class="page">
+            <div style="max-width: 900px; margin: 0 auto; padding: 60px;">
+                <h2 style="font-family: var(--heading-font); font-size: 3rem; text-align: center;">Get In Touch</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 50px; margin-top: 50px;">
+                    <div style="background: var(--luxe-charcoal); color: white; padding: 40px; border-radius: 15px;">
+                        <h3>Visit The Sanctuary</h3>
+                        <p style="margin-top: 20px;"><i class="fa-solid fa-location-dot" style="color: var(--primary-gold); margin-right: 10px;"></i> Banaue, Ifugao</p>
+                        <p style="margin-top: 15px;"><i class="fa-solid fa-phone" style="color: var(--primary-gold); margin-right: 10px;"></i> +63 916 162 6262</p>
+                        <p style="margin-top: 15px;"><i class="fa-solid fa-envelope" style="color: var(--primary-gold); margin-right: 10px;"></i> kitchiesbrewtiful@gmail.com</p>
+                    </div>
+                    <div class="contact-form">
+                        <input type="text" placeholder="Full Name" class="feedback-input" style="background: white;">
+                        <input type="email" placeholder="Email Address" class="feedback-input" style="background: white;">
+                        <textarea placeholder="Your Message" rows="4" class="feedback-input" style="background: white;"></textarea>
+                        <button class="btn-luxe" style="width: 100%; background: var(--boho-terracotta); color: white; margin: 0;">Send Message</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="background: var(--luxe-charcoal); color: white; padding: 80px 8% 40px; margin-top: 100px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 50px; margin-bottom: 60px;">
+            <div>
+                <h3 style="font-family: var(--heading-font); font-size: 1.8rem; margin-bottom: 20px; color: var(--boho-terracotta);">Kitchie's Brewtiful</h3>
+                <p style="color: #aaa; font-size: 0.9rem;">Elevating the coffee culture of Banaue with bohemian soul and premium local brews.</p>
+                <div style="display: flex; gap: 20px; margin-top: 25px; font-size: 1.2rem;">
+                    <i class="fa-brands fa-instagram" style="cursor:pointer"></i>
+                    <i class="fa-brands fa-facebook-f" style="cursor:pointer"></i>
+                    <i class="fa-brands fa-tiktok" style="cursor:pointer"></i>
+                </div>
+            </div>
+            <div>
+                <h4 style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; margin-bottom: 25px;">The Sanctuary</h4>
+                <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 10px;">Mon - Fri: 8:00 AM - 9:00 PM</p>
+                <p style="color: #aaa; font-size: 0.9rem;">Sat - Sun: 7:00 AM - 10:00 PM</p>
+                <p style="color: #aaa; font-size: 0.9rem; margin-top: 20px;">Banaue, Ifugao, Philippines</p>
+            </div>
+            <div>
+                <h4 style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; margin-bottom: 25px;">Quick Links</h4>
+                <ul style="list-style: none; color: #aaa; font-size: 0.9rem; line-height: 2;">
+                    <li onclick="showPage('home')" style="cursor:pointer">Our Home</li>
+                    <li onclick="showPage('products')" style="cursor:pointer">The Menu</li>
+                    <li onclick="showPage('about')" style="cursor:pointer">Our Story</li>
+                    <li onclick="showPage('contact')" style="cursor:pointer">Join the Community</li>
+                </ul>
+            </div>
+        </div>
+        <div style="text-align: center; font-size: 0.75rem; color: #555; border-top: 1px solid #333; padding-top: 40px;">
+            <p>&copy; 2026 Kitchie's Brewtiful. Locally Brewed in Banaue. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let cart = [];
+        let currentRating = 0;
+
+        function initApp() {
+            console.log("Welcome to Kitchie's Brewtiful!");
+        }
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.querySelectorAll('nav a').forEach(l => l.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active-page');
+            const navLink = document.getElementById('nav-' + pageId);
+            if(navLink) navLink.classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            document.querySelectorAll('.side-panel').forEach(p => p.classList.remove('active'));
+        }
+
+        // Panels
+        function togglePanel(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+
+        // Search Logic (FIXED)
+        function toggleSearch() {
+            const overlay = document.getElementById('search-overlay');
+            overlay.classList.toggle('active');
+            if(overlay.classList.contains('active')) {
+                overlay.querySelector('input').focus();
+            }
+        }
+
+        // Chat Logic (FIXED)
+        function toggleChat() {
+            document.getElementById('chat-window').classList.toggle('active');
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const body = document.getElementById('chat-body');
+            
+            if(input.value.trim() === "") return;
+
+            // User Message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-msg msg-user';
+            userMsg.innerText = input.value;
+            body.appendChild(userMsg);
+
+            const userText = input.value.toLowerCase();
+            input.value = "";
+            body.scrollTop = body.scrollHeight;
+
+            // Simple Bot Response
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = 'chat-msg msg-bot';
+                
+                if(userText.includes("hello") || userText.includes("hi")) {
+                    botMsg.innerText = "Mabuhay! How can I help you with your order today?";
+                } else if(userText.includes("recommend") || userText.includes("best")) {
+                    botMsg.innerText = "Our Spanish Latte is a crowd favorite! Would you like to try it?";
+                } else {
+                    botMsg.innerText = "That sounds lovely. Let me check that for you! ☕";
+                }
+                
+                body.appendChild(botMsg);
+                body.scrollTop = body.scrollHeight;
+            }, 1000);
+        }
+
+        // Cart Logic
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateCart();
+            showToast();
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function updateCart() {
+            const container = document.getElementById('cart-items');
+            const count = document.getElementById('cart-count');
+            const totalDisplay = document.getElementById('cart-total');
+            count.innerText = cart.length;
+            if(cart.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; margin-top: 50px;">Your basket is empty.</p>';
+                totalDisplay.innerText = '₱0.00';
+                return;
+            }
+            let total = 0;
+            container.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `<div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee;">
+                    <span>${item.name}</span><span>₱${item.price}</span>
+                </div>`;
+            }).join('');
+            totalDisplay.innerText = `₱${total.toFixed(2)}`;
+        }
+
+        // Feedback Logic
+        document.querySelectorAll('#star-rating i').forEach(star => {
+            star.addEventListener('click', function() {
+                currentRating = this.dataset.value;
+                document.querySelectorAll('#star-rating i').forEach(s => {
+                    s.classList.toggle('active', s.dataset.value <= currentRating);
+                });
+                const labels = ["", "Disappointing", "Could be better", "Good", "Excellent", "Brewtiful!"];
+                document.getElementById('rating-text').innerText = labels[currentRating];
+            });
+        });
+
+        function submitFeedback() {
+            const name = document.getElementById('fb-name').value;
+            const comment = document.getElementById('fb-comment').value;
+            if(!name || !comment) {
+                alert("Please share both your name and your thoughts!");
+                return;
+            }
+            alert(`Thank you ${name}! Your feedback has been sent to our brewties.`);
+            document.getElementById('fb-name').value = '';
+            document.getElementById('fb-comment').value = '';
+        }
+    </script>
+</body>
+</html>
